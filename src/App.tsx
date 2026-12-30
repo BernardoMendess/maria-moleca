@@ -532,6 +532,17 @@ export function App() {
   const activeCategoryLabel =
     CATEGORIES.find((cat) => cat.id === activeCategory)?.label ?? 'Todos';
 
+  const heroCompanionProduct = useMemo(() => {
+    if (products.length === 0) return null;
+    const heroClean = settings.heroImage.trim();
+    return (
+      products.find((product) => {
+        const cover = (product.images[0] || product.image || '').trim();
+        return cover.length > 0 && cover !== heroClean;
+      }) ?? null
+    );
+  }, [products, settings.heroImage]);
+
   const totalCartItems = useMemo(
     () => cartItems.reduce((sum, item) => sum + item.quantity, 0),
     [cartItems]
@@ -653,8 +664,10 @@ export function App() {
           imageUrl={settings.heroImage}
           title={settings.heroTitle}
           subtitle={settings.heroSubtitle}
+          companionProduct={heroCompanionProduct}
           isAdmin={Boolean(adminUser)}
           onExploreClick={handleExploreClick}
+          onSelectProduct={(product) => handleSelectProduct(product, null)}
           onEditHeroClick={() => void requestAdminAccess('settings')}
         />
 
