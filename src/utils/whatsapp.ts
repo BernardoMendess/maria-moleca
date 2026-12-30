@@ -7,6 +7,7 @@ export interface WhatsAppOrderParams {
   subtotal: number;
   paymentMethod: PaymentMethod;
   customerName?: string;
+  customerAddress?: string;
   whatsappNumber?: string;
 }
 
@@ -15,6 +16,7 @@ export function buildWhatsAppOrderMessage({
   subtotal,
   paymentMethod,
   customerName,
+  customerAddress,
 }: WhatsAppOrderParams): string {
   const lines: string[] = ['Olá, Maria Moleca! Gostaria de fazer um pedido:'];
 
@@ -31,6 +33,11 @@ export function buildWhatsAppOrderMessage({
   const trimmedName = customerName?.trim();
   if (trimmedName) {
     lines.push(`Nome: ${trimmedName}`);
+  }
+
+  const trimmedAddress = customerAddress?.trim();
+  if (trimmedAddress) {
+    lines.push(`Endereço: ${trimmedAddress}`);
   }
 
   return lines.join('\n');

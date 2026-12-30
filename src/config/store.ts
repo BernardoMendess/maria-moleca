@@ -18,7 +18,7 @@ export const STORE_INFO = {
     },
     {
       name: 'Galeria Paz',
-      address: 'Av. Ernani Amaral Peixoto, 36',
+      address: 'Av. Ernani Amaral Peixoto, 36, sala 703',
       neighborhood: 'Centro, Niterói — RJ',
     },
   ],

@@ -59,7 +59,7 @@ create table if not exists public.store_settings (
   whatsapp_number text not null default '5521964653147',
   hero_title text not null default 'Do casual ao elegante',
   hero_subtitle text not null default 'Moda feminina que valoriza seu corpo',
-  hero_image text not null default 'https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1600&q=85',
+  hero_image text not null default '/hero-zara-editorial.jpg',
   updated_at timestamptz not null default now()
 );
 

@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import {
   CreditCard,
+  MapPin,
   Minus,
   Plus,
   QrCode,
@@ -24,14 +25,17 @@ interface CartDrawerProps {
   onRemoveItem: (key: string) => void;
 }
 
-function loadSavedCustomerName(): string {
+function loadSavedCustomerInfo(): { name: string; address: string } {
   try {
     const raw = window.localStorage.getItem(CUSTOMER_STORAGE_KEY);
-    if (!raw) return '';
+    if (!raw) return { name: '', address: '' };
     const parsed = JSON.parse(raw);
-    return typeof parsed?.name === 'string' ? parsed.name : '';
+    return {
+      name: typeof parsed?.name === 'string' ? parsed.name : '',
+      address: typeof parsed?.address === 'string' ? parsed.address : '',
+    };
   } catch {
-    return '';
+    return { name: '', address: '' };
   }
 }
 
@@ -56,20 +60,25 @@ export function CartDrawer({
   onUpdateQuantity,
   onRemoveItem,
 }: CartDrawerProps) {
-  const [customerName, setCustomerName] = useState(loadSavedCustomerName);
+  const [savedCustomer] = useState(loadSavedCustomerInfo);
+  const [customerName, setCustomerName] = useState(savedCustomer.name);
+  const [customerAddress, setCustomerAddress] = useState(savedCustomer.address);
+  const [addressError, setAddressError] = useState(false);
   const [paymentMethod, setPaymentMethod] =
     useState<PaymentMethod>('Cartão de crédito');
+
+  const addressInputRef = useRef<HTMLTextAreaElement | null>(null);
 
   useEffect(() => {
     try {
       window.localStorage.setItem(
         CUSTOMER_STORAGE_KEY,
-        JSON.stringify({ name: customerName })
+        JSON.stringify({ name: customerName, address: customerAddress })
       );
     } catch {
       // Ignore private mode restrictions
     }
-  }, [customerName]);
+  }, [customerName, customerAddress]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -103,8 +112,21 @@ export function CartDrawer({
     subtotal,
     paymentMethod,
     customerName,
+    customerAddress,
     whatsappNumber,
   });
+
+  const handleWhatsAppClick = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (!customerAddress.trim()) {
+      event.preventDefault();
+      setAddressError(true);
+      addressInputRef.current?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'center',
+      });
+      addressInputRef.current?.focus();
+    }
+  };
 
   return (
     <div
@@ -282,6 +304,53 @@ export function CartDrawer({
                 </div>
 
                 <div>
+                  <label
+                    htmlFor="customer-address-input"
+                    className="flex items-center justify-between text-[12px] uppercase tracking-[0.12em] text-[#5C574F] font-medium mb-1.5"
+                  >
+                    <span className="inline-flex items-center gap-1.5">
+                      <MapPin
+                        className="w-3.5 h-3.5 text-[#B8934A]"
+                        strokeWidth={1.9}
+                      />
+                      <span>Seu endereço</span>
+                    </span>
+                    <span className="normal-case tracking-normal text-[11px] text-[#B8934A] font-medium">
+                      obrigatório
+                    </span>
+                  </label>
+                  <textarea
+                    ref={addressInputRef}
+                    id="customer-address-input"
+                    rows={2}
+                    value={customerAddress}
+                    onChange={(event) => {
+                      setCustomerAddress(event.target.value);
+                      if (addressError && event.target.value.trim()) {
+                        setAddressError(false);
+                      }
+                    }}
+                    placeholder="Rua, número, complemento e bairro"
+                    autoComplete="street-address"
+                    aria-invalid={addressError}
+                    className={`w-full rounded-[6px] bg-white border px-3.5 py-2.5 text-[14px] text-[#141414] placeholder:text-[#A39B90] focus:outline-none focus:ring-2 transition-colors resize-none ${
+                      addressError
+                        ? 'border-[#A84A32] focus:border-[#A84A32] focus:ring-[#A84A32]/20'
+                        : 'border-[#E6E0D6] focus:border-[#C6A15B] focus:ring-[#C6A15B]/20'
+                    }`}
+                  />
+                  {addressError ? (
+                    <p
+                      role="alert"
+                      className="mt-1.5 text-[12px] text-[#A84A32] font-medium"
+                    >
+                      Informe seu endereço para finalizar o pedido (ou escreva
+                      &quot;Retirada na loja&quot;).
+                    </p>
+                  ) : null}
+                </div>
+
+                <div>
                   <span className="block text-[12px] uppercase tracking-[0.12em] text-[#5C574F] font-medium mb-2">
                     Forma de pagamento
                   </span>
@@ -366,6 +435,7 @@ export function CartDrawer({
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={handleWhatsAppClick}
                 className="w-full py-3.5 px-5 rounded-[6px] bg-[#141414] hover:bg-[#232323] active:scale-[0.99] text-[#FAF9F7] text-[13.5px] font-medium tracking-[0.05em] uppercase inline-flex items-center justify-center gap-2.5 transition-all shadow-sm"
               >
                 <WhatsAppIcon className="w-[18px] h-[18px] text-[#C6A15B]" />

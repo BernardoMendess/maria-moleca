@@ -1,7 +1,6 @@
 import type { Product, Size, StockBySize } from '../types/catalog';
 
-export const HERO_IMAGE_URL =
-  'https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1600&q=85';
+export const HERO_IMAGE_URL = '/hero-zara-editorial.jpg';
 
 function makeStock(available: readonly Size[]): StockBySize {
   const set = new Set(available);

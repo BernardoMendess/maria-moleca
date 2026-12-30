@@ -1360,7 +1360,7 @@ export function AdminPanel({
                   </label>
 
                   <input
-                    type="url"
+                    type="text"
                     value={settingHeroImage}
                     onChange={(event) => {
                       setSettingHeroImage(event.target.value);
