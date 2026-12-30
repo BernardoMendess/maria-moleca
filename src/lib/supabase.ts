@@ -18,8 +18,8 @@ export async function uploadCatalogImage(
 
   const blob = await compressImageToBlob(
     file,
-    folder === 'hero' ? 1400 : 900,
-    0.86
+    folder === 'hero' ? 1200 : 900,
+    folder === 'hero' ? 0.88 : 0.86
   );
 
   const cleanBase = slugify(file.name.replace(/\.[^.]+$/, '')) || 'foto';

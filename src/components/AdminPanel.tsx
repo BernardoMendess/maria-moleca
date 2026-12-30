@@ -1314,20 +1314,20 @@ export function AdminPanel({
                 <div className="rounded-[8px] bg-[#F3EFEA] border border-[#E6E0D6] p-4 space-y-3">
                   <div className="flex items-baseline justify-between">
                     <span className="text-[11.5px] uppercase tracking-[0.1em] text-[#5C574F] font-semibold">
-                      Capa da Coleção
+                      Capa da Coleção (3:4 vertical)
                     </span>
                     <span className="text-[11.5px] text-[#8C857B]">
                       Salva ao enviar
                     </span>
                   </div>
 
-                  <div className="w-full aspect-[4/3] max-h-[230px] rounded-[6px] overflow-hidden bg-[#141414] border border-[#E6E0D6]">
+                  <div className="w-full max-w-[210px] mx-auto aspect-[3/4] rounded-[6px] overflow-hidden bg-[#141414] border border-[#E6E0D6]">
                     {settingHeroImage && !heroPreviewFailed ? (
                       <img
                         src={settingHeroImage}
                         alt="Prévia da imagem de capa"
                         onError={() => setHeroPreviewFailed(true)}
-                        className="w-full h-full object-cover object-[center_22%]"
+                        className="w-full h-full object-cover object-top"
                       />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center text-[12px] text-[#9A9185]">
